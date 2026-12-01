@@ -24,3 +24,8 @@
 - 한국관광공사 사진, 기상청 단기예보, OpenStreetMap(ODbL)
 
 모든 데이터는 2026년 12월 1일 기준 스냅샷이며, 페이지 하나(`index.html`)로 동작합니다.
+
+
+## 분석·검증 코드
+
+예측 모델과 검증 스크립트, 결과 파일은 [`analysis/`](analysis/) 폴더에 있습니다. 사이트의 검증 수치가 어느 파일에서 나왔는지 [analysis/README.md](analysis/README.md)에 정리했습니다.
