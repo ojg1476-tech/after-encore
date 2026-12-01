@@ -1,4 +1,4 @@
-# Olympic Park Show Day · 올림픽공원 공연 당일 가이드
+# After Encore · 올림픽공원 공연 당일 가이드
 
 **사이트:** https://ojg1476-tech.github.io/olympic-park-show-day/
 
