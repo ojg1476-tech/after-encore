@@ -47,6 +47,7 @@ API 키와 원본 데이터는 올리지 않았습니다. 키는 각자 발급�
 | 공연장별 출차 급증 시각 (개연 후) | KSPO DOME 3시간 25분, 올림픽홀 3시간 5분, 티켓링크 2시간 55분 | `results/endfit.json` |
 | 공원 최대 혼잡 시각 ±1시간 (124일) | 90% | `results/v2_res.json` |
 | 관객 1명당 역별 승차 증가 | 올림픽공원 0.65, 몽촌토성·한성백제 0.03 (2026년 올림픽공원 0.50) | `results/station_per_audience.json`, 2026년 검증 원자료는 `results/val_station.json` |
+| 공연 밤 올림픽공원 소재 행정동 단기체류 외국인 (16~23시 최대, 중앙값) | 공연 밤 6,327명 vs 공연 없는 밤 116명 (공연일 68일, 2025.10·2026.3~7, 서울 생활인구) | `results/foreigner_share.json`, 코드 `model/foreigner.py` |
 
 ## 한계
 

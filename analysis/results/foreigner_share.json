@@ -1,0 +1,113 @@
+{
+ "source": "서울 열린데이터광장 OA-14993 행정동 단위 서울 생활인구(단기체류 외국인), 2025.10, 2026.3~7",
+ "dong": "11710566 (올림픽공원 소재 행정동, 송파구 행정동 중 공연 밤 증가가 가장 큰 동)",
+ "show_nights": 68,
+ "nonshow_nights": 116,
+ "peak_16_23_median": {
+  "show": 6327,
+  "nonshow": 116
+ },
+ "hourly_median": {
+  "0": {
+   "show": 371,
+   "nonshow": 56
+  },
+  "1": {
+   "show": 239,
+   "nonshow": 56
+  },
+  "2": {
+   "show": 208,
+   "nonshow": 56
+  },
+  "3": {
+   "show": 184,
+   "nonshow": 54
+  },
+  "4": {
+   "show": 183,
+   "nonshow": 54
+  },
+  "5": {
+   "show": 182,
+   "nonshow": 54
+  },
+  "6": {
+   "show": 180,
+   "nonshow": 57
+  },
+  "7": {
+   "show": 188,
+   "nonshow": 62
+  },
+  "8": {
+   "show": 203,
+   "nonshow": 64
+  },
+  "9": {
+   "show": 258,
+   "nonshow": 69
+  },
+  "10": {
+   "show": 408,
+   "nonshow": 80
+  },
+  "11": {
+   "show": 652,
+   "nonshow": 81
+  },
+  "12": {
+   "show": 755,
+   "nonshow": 84
+  },
+  "13": {
+   "show": 1092,
+   "nonshow": 87
+  },
+  "14": {
+   "show": 1826,
+   "nonshow": 89
+  },
+  "15": {
+   "show": 2778,
+   "nonshow": 92
+  },
+  "16": {
+   "show": 4125,
+   "nonshow": 97
+  },
+  "17": {
+   "show": 4824,
+   "nonshow": 91
+  },
+  "18": {
+   "show": 5403,
+   "nonshow": 93
+  },
+  "19": {
+   "show": 6098,
+   "nonshow": 82
+  },
+  "20": {
+   "show": 5671,
+   "nonshow": 71
+  },
+  "21": {
+   "show": 4800,
+   "nonshow": 65
+  },
+  "22": {
+   "show": 3213,
+   "nonshow": 54
+  },
+  "23": {
+   "show": 2397,
+   "nonshow": 48
+  }
+ },
+ "nights_excess_over_500": {
+  "show": 0.93,
+  "nonshow": 0.07
+ },
+ "note": "통신 데이터 기반 추정치. 관객 대비 비율은 추정 방식 차이로 산출하지 않음."
+}
