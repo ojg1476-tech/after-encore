@@ -794,6 +794,8 @@ html.hs-lock{overflow:hidden}
 .swhint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0));transform:translate(-50%,12px);z-index:70;padding:10px 16px;border-radius:99px;background:rgba(20,20,24,.88);color:#fff;font-size:13px;border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;white-space:nowrap}
 .swhint.on{opacity:1;transform:translate(-50%,0)}
 .nvar{display:none}
+.cydrag nav.tabs .mt{transition:none}
+main.cyl.drag section.view{will-change:transform,opacity}
 @media(max-width:600px){.nvar{display:grid;place-items:center;position:absolute;top:50%;margin-top:-16px;width:32px;height:32px;padding:0 0 2px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(20,20,24,.82);color:#fff;font:400 22px/1 system-ui;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}.nvar.l{left:6px}.nvar.r{right:6px}.nvar:active{background:rgba(255,255,255,.25)}nav.tabs{touch-action:pan-y}}
 /* ===== crowd forecast tab ===== */
 .fct{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
@@ -2052,6 +2054,11 @@ function renderChrome(){
 // ---------- render loop ----------
 const ro = new ResizeObserver(() => { drawMap($('#homeMap'), 'home'); drawMap($('#wcMap'), 'wc'); });
 function renderView(){
+  if (renderView._fast) { renderView._fast = false; const v = curTab();   // swipe/tab change: start the turn now, do the heavy render after it
+    document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+    renderTabs(); document.body.dataset.tab = v; cylLay();
+    clearTimeout(renderView._nb); clearTimeout(renderView._ft); renderView._ft = setTimeout(() => renderView(), 820); return; }
+  clearTimeout(renderView._ft);
   const v = curTab(), prevRail = $('#rail') ? $('#rail').scrollLeft : null;
   document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   renderTabs(); document.body.dataset.tab = v;
@@ -2417,7 +2424,9 @@ function cylLay(drag){
     el.classList.toggle('peek', !!drag && a < 1 && i !== cur);
   });
   const mt = $('#tabsTop'), on = mt.querySelector('[aria-current=page]');
-  if (on) mt.style.transform = `translateX(${-(on.offsetLeft + on.offsetWidth / 2) - (drag || 0) * 70}px)`;
+  if (!on) return; let mx = drag ? cylLay._mx : null;
+  if (mx == null) mx = on.offsetLeft + on.offsetWidth / 2; cylLay._mx = drag ? mx : null;
+  mt.style.transform = `translateX(${-mx - (drag || 0) * 70}px)`;
 }
 function cylGo(step){
   const ids = TABS.map(t => t[0]), n = ids.length, cur = ids.indexOf(curTab()), nx = ((cur + step) % n + n) % n, el = $('#v-' + ids[nx]);
@@ -2436,10 +2445,11 @@ addEventListener('resize', () => { placeTicket(); cylLay(); });
   main.addEventListener('touchstart', e => { if (innerWidth > 600 || e.touches.length > 1 || blocked(e.target)) { mode = -1; return; }
     sx = lx = e.touches[0].clientX; sy = e.touches[0].clientY; st0 = lt = e.timeStamp; mode = 0; w = main.clientWidth; dg = 0; vx = 0; }, {passive: true});
   main.addEventListener('touchmove', e => { if (mode < 0) return; const x = e.touches[0].clientX, dx = x - sx, dy = e.touches[0].clientY - sy;
-    if (mode === 0) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? 1 : -1; if (mode === 1) main.classList.add('drag'); }
+    if (mode === 0) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? 1 : -1; if (mode === 1) { main.classList.add('drag'); document.documentElement.classList.add('cydrag'); } }
     if (mode === 1) { e.preventDefault(); const dt = e.timeStamp - lt; if (dt > 0) vx = .7 * vx + .3 * ((x - lx) / dt); lx = x; lt = e.timeStamp;
-      const r = Math.abs(dx) / w; dg = -Math.sign(dx) * Math.min(1, r * 1.15); cylLay(dg); } }, {passive: false});
-  const end = () => { if (mode !== 1) { mode = 0; return; } mode = 0; main.classList.remove('drag');
+      const r = Math.abs(dx) / w; dg = -Math.sign(dx) * Math.min(1, r * 1.15); frame(); } }, {passive: false});
+  let raf = 0; const frame = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (mode === 1) cylLay(dg); }); };
+  const end = () => { if (mode !== 1) { mode = 0; return; } mode = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; } main.classList.remove('drag'); document.documentElement.classList.remove('cydrag');
     const ids = TABS.map(t => t[0]); document.querySelectorAll('section.view').forEach(x => { x.style.opacity = ''; x.classList.remove('peek'); });
     const ddx = lx - sx, avg = Math.abs(ddx) / Math.max(1, lt - st0), flick = (avg > .3 || Math.abs(vx) > .45) && Math.abs(ddx) > 28 && Math.sign(-ddx) === Math.sign(dg);
     if (Math.abs(dg) > .18 || flick) { const n = ids.length, cur = ids.indexOf(curTab()), nx = ((cur + Math.sign(dg)) % n + n) % n;
@@ -2452,9 +2462,9 @@ addEventListener('resize', () => { placeTicket(); cylLay(); });
     nav.addEventListener('touchstart', e => { if (innerWidth > 600 || e.touches.length > 1 || e.target.closest('.nvar')) { mode = -1; return; }
       sx = lx = e.touches[0].clientX; sy = e.touches[0].clientY; st0 = lt = e.timeStamp; mode = 0; w = main.clientWidth * .6; dg = 0; vx = 0; }, {passive: true});
     nav.addEventListener('touchmove', e => { if (mode < 0) return; const x = e.touches[0].clientX, dx = x - sx, dy = e.touches[0].clientY - sy;
-      if (mode === 0) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; mode = Math.abs(dx) > Math.abs(dy) ? 1 : -1; if (mode === 1) main.classList.add('drag'); }
+      if (mode === 0) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; mode = Math.abs(dx) > Math.abs(dy) ? 1 : -1; if (mode === 1) { main.classList.add('drag'); document.documentElement.classList.add('cydrag'); } }
       if (mode === 1) { e.preventDefault(); const dt = e.timeStamp - lt; if (dt > 0) vx = .7 * vx + .3 * ((x - lx) / dt); lx = x; lt = e.timeStamp;
-        dg = -Math.sign(dx) * Math.min(1, Math.abs(dx) / w * 1.15); cylLay(dg); } }, {passive: false});
+        dg = -Math.sign(dx) * Math.min(1, Math.abs(dx) / w * 1.15); frame(); } }, {passive: false});
     nav.addEventListener('touchend', end); nav.addEventListener('touchcancel', end); }
   const nvL = $('#nvL'), nvR = $('#nvR'); if (nvL) nvL.onclick = () => cylGo(-1); if (nvR) nvR.onclick = () => cylGo(1);
   // one-time hint on phones
@@ -2463,7 +2473,7 @@ addEventListener('resize', () => { placeTicket(); cylLay(); });
 })();
 
 
-window.addEventListener('hashchange', () => { renderView(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { renderView._fast = !!document.querySelector('main.cyl'); renderView(); window.scrollTo(0, 0); });
 document.addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'showSel') { state.show = e.target.value; state.pt = null; save(); renderAll(); }
